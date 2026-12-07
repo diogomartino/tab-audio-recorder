@@ -1,0 +1,152 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recording</title>
+<link rel="stylesheet" href="style.css">
+<body>
+<main class="app">
+  <header class="app-header">
+    <div>
+      <h1 id="title" class="title truncate">Loading…</h1>
+      <p id="meta" class="text-sm text-muted"></p>
+    </div>
+    <div class="btn-group">
+      <button id="undo" class="btn btn-icon" title="Undo (Ctrl+Z)" aria-label="Undo"><i data-icon="undo"></i></button>
+      <button id="redo" class="btn btn-icon" title="Redo (Ctrl+Shift+Z)" aria-label="Redo"><i data-icon="redo"></i></button>
+    </div>
+  </header>
+
+  <section class="panel wave">
+    <canvas id="wave"></canvas>
+    <canvas id="mini" title="Overview: click or drag to move the view"></canvas>
+    <div class="toolbar">
+      <button id="play" class="btn btn-primary play-btn" title="Play / pause (Space)"></button>
+      <label class="btn btn-toggle" title="Loop the selection">
+        <input id="loop" type="checkbox" class="visually-hidden"><i data-icon="loop"></i><span>Loop</span>
+      </label>
+      <select id="speed" class="select select-auto" title="Playback speed">
+        <option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1" selected>1×</option>
+        <option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option>
+      </select>
+      <span class="divider"></span>
+      <span id="pos" class="timecode text-muted"></span>
+      <span class="spacer"></span>
+      <div class="btn-group">
+        <button id="zoomOut" class="btn btn-icon" title="Zoom out (−)" aria-label="Zoom out"><i data-icon="zoomOut"></i></button>
+        <button id="zoomIn" class="btn btn-icon" title="Zoom in (+)" aria-label="Zoom in"><i data-icon="zoomIn"></i></button>
+        <button id="zoomSel" class="btn btn-icon" title="Zoom to selection (S)" aria-label="Zoom to selection"><i data-icon="fitSel"></i></button>
+        <button id="zoomFit" class="btn btn-icon" title="Show everything (0)" aria-label="Show everything"><i data-icon="fitAll"></i></button>
+      </div>
+    </div>
+  </section>
+
+  <div class="panels">
+    <section class="panel">
+      <div class="panel-header"><h2 class="label">Selection</h2></div>
+      <div class="cols">
+        <label class="field"><span class="field-label">Start</span>
+          <span class="input-group"><input id="start" class="input" type="number" step="0.01" min="0"><span class="suffix">s</span></span>
+        </label>
+        <label class="field"><span class="field-label">End</span>
+          <span class="input-group"><input id="end" class="input" type="number" step="0.01" min="0"><span class="suffix">s</span></span>
+        </label>
+        <div class="field"><span class="field-label">Length</span><output id="len" class="input"></output></div>
+      </div>
+      <label class="check" title="Dragged selection edges jump to the nearest quiet point">
+        <input id="snap" type="checkbox" checked> Snap edges to quiet spots
+      </label>
+      <div class="cols">
+        <button id="all" class="btn" title="Esc"><i data-icon="select"></i><span>All</span></button>
+        <button id="addRegion" class="btn" title="R"><i data-icon="plus"></i><span>Region</span></button>
+        <button id="cut" class="btn btn-danger" title="Delete"><i data-icon="scissors"></i><span>Delete</span></button>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-header"><h2 class="label">Sound</h2></div>
+      <div class="field"><span class="field-label">Auto volume</span>
+        <select id="volMode" title="Auto volume">
+          <option value="off">Off</option><option value="peak">Max peak</option><option value="loud">Loudness</option>
+        </select>
+      </div>
+      <label class="field"><span class="field-label">Volume</span>
+        <span class="row" style="flex-wrap: nowrap"><input id="vol" class="range" type="range" min="-12" max="24" step="0.5" value="0"><output id="volLabel" class="timecode volume-value"></output></span>
+      </label>
+      <div class="cols">
+        <label class="field"><span class="field-label">Fade in</span>
+          <span class="input-group"><input id="fadeIn" class="input" type="number" min="0" step="10" value="20"><span class="suffix">ms</span></span>
+        </label>
+        <label class="field"><span class="field-label">Fade out</span>
+          <span class="input-group"><input id="fadeOut" class="input" type="number" min="0" step="10" value="20"><span class="suffix">ms</span></span>
+        </label>
+      </div>
+      <div class="panel-footer">
+        <span class="text-muted">Output gain</span>
+        <span class="row"><span id="limitTag" class="tag tag-warning" hidden>Limiting</span><span id="gainLabel" class="timecode"></span></span>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-header"><h2 class="label">Export</h2></div>
+      <div class="cols">
+        <div class="field"><span class="field-label">Format</span>
+          <select id="format" title="Format"><option value="wav">WAV</option><option value="mp3">MP3</option></select>
+        </div>
+        <div class="field"><span class="field-label">Channels</span>
+          <select id="channels" title="Channels"><option value="stereo">Stereo</option><option value="mono">Mono</option></select>
+        </div>
+      </div>
+      <div class="cols">
+        <label class="field"><span class="field-label">Sample rate</span>
+          <select id="rate" class="select">
+            <option value="0">Original</option><option value="48000">48 kHz</option><option value="44100">44.1 kHz</option>
+            <option value="22050">22 kHz</option><option value="16000">16 kHz</option>
+          </select>
+        </label>
+        <label id="kbpsField" class="field"><span class="field-label">Bitrate</span>
+          <select id="kbps" class="select"><option value="128">128 kbps</option><option value="192" selected>192 kbps</option><option value="320">320 kbps</option></select>
+        </label>
+      </div>
+      <div class="stack-sm">
+        <button id="export" class="btn btn-primary btn-block"><i data-icon="download"></i><span>Export selection</span></button>
+        <div class="cols">
+          <button id="exportAll" class="btn" disabled><i data-icon="download"></i><span>Export regions</span></button>
+          <a id="drag" class="btn btn-dashed" draggable="true" title="Drag into a folder or onto your desktop"><i data-icon="grip"></i><span>Drag out</span></a>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <section class="panel">
+    <div class="panel-header"><h2 class="label">Regions</h2><span class="text-sm text-muted">Press <span class="kbd">R</span> to add the selection</span></div>
+    <ol id="regions" class="list" data-empty="No regions yet. Collect several clips here, then export them all at once."></ol>
+  </section>
+
+  <details class="panel shortcuts">
+    <summary class="label"><i data-icon="chevron"></i>Keyboard and mouse</summary>
+    <dl class="shortcut-list">
+      <div><dt>Play / pause</dt><dd><span class="kbd">Space</span></dd></div>
+      <div><dt>Select everything</dt><dd><span class="kbd">Esc</span></dd></div>
+      <div><dt>Delete selection</dt><dd><span class="kbd">Del</span></dd></div>
+      <div><dt>Add selection as region</dt><dd><span class="kbd">R</span></dd></div>
+      <div><dt>Undo / redo</dt><dd><span class="kbd">Ctrl</span><span class="kbd">Z</span> / <span class="kbd">Ctrl</span><span class="kbd">Shift</span><span class="kbd">Z</span></dd></div>
+      <div><dt>Zoom in / out</dt><dd><span class="kbd">+</span><span class="kbd">−</span> or <span class="kbd">Ctrl</span>+scroll</dd></div>
+      <div><dt>Zoom to selection / fit all</dt><dd><span class="kbd">S</span><span class="kbd">0</span></dd></div>
+      <div><dt>Playhead to selection start</dt><dd><span class="kbd">Home</span></dd></div>
+      <div><dt>Select</dt><dd>Drag on the waveform</dd></div>
+      <div><dt>Adjust selection</dt><dd>Drag the green edges</dd></div>
+      <div><dt>Move playhead</dt><dd>Click the waveform</dd></div>
+      <div><dt>Pan</dt><dd>Scroll, or drag the overview</dd></div>
+    </dl>
+  </details>
+
+  <footer class="text-sm text-muted credits">
+    MP3 export uses <a href="https://github.com/zhuker/lamejs" target="_blank" rel="noopener">lamejs</a>, a port of the
+    <a href="https://lame.sourceforge.net" target="_blank" rel="noopener">LAME</a> encoder, under the
+    <a href="vendor/LGPL-3.0.txt" target="_blank">LGPL&nbsp;3.0</a>.
+  </footer>
+</main>
+
+<script src="vendor/lame.min.js"></script>
+<script type="module" src="editor.js"></script>
+</body>

@@ -1,0 +1,5 @@
+lame.min.js is lamejs 1.2.1, a JavaScript port of the LAME MP3 encoder.
+License: GNU Lesser General Public License v3.0 (full text in LGPL-3.0.txt, which builds on GPL-3.0.txt; see also lame-FAQ.txt).
+LAME project: https://lame.sourceforge.net
+Source: https://github.com/zhuker/lamejs (npm package "lamejs", version 1.2.1).
+You may replace this file with your own build of lamejs; the extension loads it as a plain script.

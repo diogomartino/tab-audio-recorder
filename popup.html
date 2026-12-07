@@ -1,0 +1,37 @@
+<!doctype html>
+<meta charset="utf-8">
+<link rel="stylesheet" href="style.css">
+<body class="popup">
+  <header class="brand"><span class="brand-mark"></span>Tab Audio Recorder</header>
+
+  <section id="idle" class="panel">
+    <label class="field"><span class="field-label">Quality</span>
+      <select id="format" class="select">
+        <option value="opus128">Opus 128 kbps · small files</option>
+        <option value="opus256">Opus 256 kbps · high quality</option>
+        <option value="pcm">Lossless · large files</option>
+      </select>
+    </label>
+    <button id="start" class="btn btn-primary btn-lg btn-block"><i data-icon="record"></i><span>Record this tab</span></button>
+    <p id="error" class="error"></p>
+  </section>
+
+  <section id="active" class="panel" hidden>
+    <div class="stack-sm">
+      <div class="row"><span id="recState" class="tag tag-danger"></span><span class="spacer"></span></div>
+      <div id="timer" class="timer">0:00</div>
+      <p id="recTitle" class="text-sm text-muted truncate" style="text-align: center"></p>
+    </div>
+    <div class="meter"><div id="level"></div></div>
+    <div class="cols">
+      <button id="pause" class="btn btn-lg"></button>
+      <button id="stop" class="btn btn-primary btn-lg"><i data-icon="stop"></i><span>Stop</span></button>
+    </div>
+  </section>
+
+  <section class="stack-sm">
+    <h2 class="label">Recent recordings</h2>
+    <ul id="recent" class="list" data-empty="No recordings yet."></ul>
+  </section>
+  <script type="module" src="popup.js"></script>
+</body>
